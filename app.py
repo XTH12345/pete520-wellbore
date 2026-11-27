@@ -246,22 +246,21 @@ for col, (key, name, sub) in zip(cols, [("nodiff", "Without mud diffusion", "Exe
     with col.container(border=True):
         st.subheader(name)
         st.caption(sub)
-        m1, m2, m3 = st.columns(3)
         if math.isfinite(sc["shearLower"]["p"]):
-            m1.metric("Min MW, shear", f"{fmw(sc['shearLower']['p'] * k, 2)} {u['mw']}",
-                      help=f"{fp(sc['shearLower']['p'], 1)} {u['p']}, condition {sc['shearLower']['cond']}")
+            low = f"**{fmw(sc['shearLower']['p'] * k, 2)} {u['mw']}** ({fp(sc['shearLower']['p'], 1)} {u['p']}, condition {sc['shearLower']['cond']})"
         else:
-            m1.metric("Min MW, shear", "none")
+            low = "none"
         if inp["condSet"] == "ab":
-            m2.metric("Max MW, shear", "not evaluated", help="A and B give lower limits only")
+            up = "not evaluated (A and B give lower limits only)"
         elif sc["always"] or sc["shearUpper"]["p"] <= 0:
-            m2.metric("Max MW, shear", "fails at all MW", help=f"Condition {sc['always'] or sc['shearUpper']['cond']}")
+            up = f"shear failure at every mud weight (condition {sc['always'] or sc['shearUpper']['cond']})"
         elif math.isfinite(sc["shearUpper"]["p"]):
-            m2.metric("Max MW, shear", f"{fmw(sc['shearUpper']['p'] * k, 2)} {u['mw']}",
-                      help=f"{fp(sc['shearUpper']['p'], 1)} {u['p']}, condition {sc['shearUpper']['cond']}")
+            up = f"**{fmw(sc['shearUpper']['p'] * k, 2)} {u['mw']}** ({fp(sc['shearUpper']['p'], 1)} {u['p']}, condition {sc['shearUpper']['cond']})"
         else:
-            m2.metric("Max MW, shear", "none")
-        m3.metric("Max MW, tensile", f"{fmw(sc['frac'] * k, 2)} {u['mw']}", help=f"{fp(sc['frac'], 1)} {u['p']}")
+            up = "none"
+        frac = f"**{fmw(sc['frac'] * k, 2)} {u['mw']}** ({fp(sc['frac'], 1)} {u['p']})"
+        st.markdown(f"| Limit | Value |\n|---|---|\n| Minimum mud weight, shear failure | {low} |\n"
+                    f"| Maximum mud weight, shear failure | {up} |\n| Maximum mud weight, tensile fracture | {frac} |")
         if sc["hasWindow"]:
             st.success(f"✓ Safe mud-weight window: {fmw(max(sc['winLower'], 0) * k, 2)} to {fmw(sc['winUpper'] * k, 2)} "
                        f"{u['mw']} (width {fmw(sc['width'] * k, 2)} {u['mw']}, {fp(sc['width'], 1)} {u['p']})")
